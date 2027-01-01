@@ -81,10 +81,6 @@ room you also need an ELF loader on port 9021. Joining works without one.
 
 Tested on one PS5 on firmware **13.60**. Other firmwares are untested; reports are welcome.
 
-YouTube playback, rooms and phones joining work on that console. Links, network folders and smooth playback on
-iPhones have been tested on a PC but not yet confirmed with a real PS5. The iPhone Duo layout was checked at
-its screen sizes, not on the phone itself.
-
 ## Privacy and safety
 
 - **Share a code only with people you want in the room.** The connection is plain HTTP, protected by the
