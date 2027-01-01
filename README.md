@@ -27,6 +27,8 @@ nothing to install. Press pause, and it pauses for everyone.
 
 ### Easy to join
 - Scan the QR code with a phone, open the link on a PC, or type the room code on another PS5.
+- **Optimized for iPhone Duo:** the page adapts to the outer and inner screens, upright or sideways. Open it
+  sideways to get the video and the chat next to each other.
 - **Friends outside your home** can join too. The app can open the port on your router (UPnP) and
   closes it again when the room ends.
 
@@ -80,7 +82,8 @@ room you also need an ELF loader on port 9021. Joining works without one.
 Tested on one PS5 on firmware **13.60**. Other firmwares are untested; reports are welcome.
 
 YouTube playback, rooms and phones joining work on that console. Links, network folders and smooth playback on
-iPhones have been tested on a PC but not yet confirmed with a real PS5.
+iPhones have been tested on a PC but not yet confirmed with a real PS5. The iPhone Duo layout was checked at
+its screen sizes, not on the phone itself.
 
 ## Privacy and safety
 
