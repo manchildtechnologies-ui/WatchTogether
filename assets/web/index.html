@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Watch Together</title>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Served by the host's PS5. -->
+<style>
+:root{color-scheme:dark;--bg:#080b14;--glass:rgba(255,255,255,.075);--glass2:rgba(255,255,255,.13);--line:rgba(255,255,255,.13);--text:#f5f7fb;--dim:#a9b3c6;--warm:linear-gradient(180deg,#4f7bff,#c03cff);--pill:linear-gradient(180deg,#fff,#dde4f0)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+#back0,#glow{position:fixed;inset:0;z-index:-2;pointer-events:none}
+#back0{background:radial-gradient(90vmax 70vmax at 85% -5%,#22439b99,transparent 70%),radial-gradient(80vmax 60vmax at 0% 105%,#7d1f7199,transparent 70%),var(--bg)}
+#glow{z-index:-1;inset:-60px;background:center/cover;filter:blur(48px) saturate(1.5) brightness(.42);opacity:0;transition:opacity 1.2s}
+button,input{font:inherit;color:inherit;border-radius:14px;border:1px solid var(--line);background:var(--glass);padding:10px 16px;min-height:46px}
+button{cursor:pointer;touch-action:manipulation;font-weight:600;transition:transform .12s,background .2s,opacity .2s}
+@media(hover:hover){button:hover:not(:disabled){background:var(--glass2)} button.main:hover:not(:disabled){background:var(--warm);filter:brightness(1.1)}}
+button:active:not(:disabled){transform:scale(.94)}
+button:disabled{opacity:.35;cursor:default}
+button.main{background:var(--warm);border-color:rgba(255,255,255,.25);color:#fff;box-shadow:0 8px 24px #c03cff44,inset 0 1px 0 #ffffff55}
+:focus-visible{outline:3px solid #9cc4ff;outline-offset:2px}
+input{width:100%;min-width:0;background:rgba(0,0,0,.28)}
+input::placeholder{color:#8b96ab}
+[hidden]{display:none!important}
+svg{display:block;fill:currentColor}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid var(--line);box-shadow:0 20px 50px #0007,inset 0 1px 0 #ffffff22;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#join{width:min(400px,calc(100vw - 32px));margin:0 auto;position:relative;top:max(24px,12vh);padding:28px 24px;display:grid;gap:16px;border-radius:28px;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+#logo{width:60px;height:60px;border-radius:17px;background:var(--warm);display:grid;place-items:center;box-shadow:0 10px 30px #c03cff66,inset 0 1px 0 #ffffff66}
+#join h1{font-size:30px;line-height:1.15;letter-spacing:-.02em}
+#join p{color:var(--dim)}
+label{display:grid;gap:6px;font-size:14px;color:var(--dim)}
+label input{color:var(--text);font-size:17px}
+#key{letter-spacing:.3em;text-transform:uppercase}
+.err{color:#ffaca6}
+.err:empty{display:none}
+#room{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;height:100dvh;padding:14px}
+#stage{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+#video{position:relative;flex:1;background:#000;min-height:0;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px #000a}
+#video iframe,#player,#film{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#shield{position:absolute;inset:0;cursor:pointer}
+#cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#070a12dd}
+#cover div{display:grid;gap:16px;justify-items:center;max-width:420px}
+#bar{padding:14px 18px;display:grid;gap:10px;border-radius:22px}
+#title{font-weight:700;font-size:18px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:10px;align-items:center}
+.round{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+#play{width:58px;height:58px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;padding:0;min-height:30px;background:none;border:0;cursor:pointer;--at:0%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#4f7bff,#c03cff) 0/var(--at) 100% no-repeat,#ffffff2e}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0009}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#ffffff2e}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:#8a5cff}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff}
+input[type=range]:disabled{opacity:.5}
+#time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px;white-space:nowrap}
+#volbox{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--dim)}
+#vol{width:110px;flex:none}
+#side{border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#tabs{display:flex;gap:4px;margin:10px;padding:4px;border-radius:16px;background:#0005}
+#tabs button{flex:1;border:0;background:none;color:var(--dim);padding:6px 4px;min-height:40px;border-radius:12px;font-size:14px}
+#tabs button[aria-selected=true]{background:var(--pill);color:#10141d;box-shadow:0 4px 14px #0006}
+.pane{flex:1;display:flex;flex-direction:column;min-height:0}
+.scroll{flex:1;overflow:auto;padding:8px 14px;overscroll-behavior:contain}
+.pane form{display:flex;gap:8px;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+#find form{padding:0 14px 8px}
+.msg{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;margin-bottom:12px;overflow-wrap:anywhere;animation:rise .3s}
+.msg .face{grid-row:span 2;align-self:end}
+.msg b{font-size:12px;color:var(--dim);font-weight:600}
+.msg p{justify-self:start;padding:8px 13px;border-radius:17px 17px 17px 5px;background:var(--glass2)}
+.msg.me{display:grid;grid-template-columns:minmax(0,1fr)}
+.msg.me p{justify-self:end;background:var(--warm);border-radius:17px 17px 5px 17px}
+.sys{text-align:center;color:var(--dim);font-size:13px;margin-bottom:12px}
+.face{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;box-shadow:inset 0 1px 0 #ffffff55;position:relative;overflow:hidden}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mypic{justify-self:center;display:grid;justify-items:center;gap:10px;background:none;border:0;padding:0;font-size:15px}
+#mypic .face{width:104px;height:104px;font-size:46px;box-shadow:0 0 0 3px #ffffff40,0 14px 34px #0009}
+#picker{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:14px;background:#050810c4;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#pickbox{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border-radius:28px;background:#131a2bf2;border:1px solid var(--line);display:grid;gap:16px}
+#pickbox h2{font-size:22px;letter-spacing:-.01em}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:12px;justify-items:center}
+#pics button{padding:0;border:0;background:none;border-radius:50%;width:68px;height:68px}
+#pics .face{width:68px;height:68px;font-size:30px}
+#pics button[aria-pressed=true] .face{box-shadow:0 0 0 3px #131a2b,0 0 0 6px #d85cff}
+.sys .face{display:inline-grid;width:22px;height:22px;font-size:11px;vertical-align:-6px;margin-right:7px}
+.item{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px;margin-bottom:10px;border-radius:18px;background:var(--glass)}
+.pic{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:11px;background:#0006;display:grid;place-items:center}
+.pic.film{background:var(--warm)}
+.item .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:15px;font-weight:600;line-height:1.3}
+.item small,.dim{color:var(--dim);font-size:13px}
+.item .row{margin-top:8px;flex-wrap:wrap;gap:6px}
+.item button{min-height:38px;padding:5px 12px;font-size:14px;border-radius:12px}
+.who{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:var(--glass)}
+.who .face{width:38px;height:38px;font-size:17px}
+.who small{display:block;color:var(--dim)}
+#note .face{width:40px;height:40px;font-size:18px}
+#note{align-items:center;gap:12px;display:flex;position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);padding:11px 20px;border-radius:24px;max-width:90vw;z-index:9;background:#141a2ae8;animation:drop .35s cubic-bezier(.2,.9,.2,1.1)}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-30px)}}
+#over{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 0 env(safe-area-inset-bottom);background:#05070d;animation:fade .5s}
+#over img{width:100%;max-height:calc(100dvh - 110px);object-fit:contain}
+#over p{color:var(--dim);text-align:center;padding:0 20px}
+#over h1{font-size:34px;text-align:center}
+@keyframes fade{from{opacity:0}}
+@media(max-width:820px){
+ #room{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;padding:0}
+ #stage{gap:0}
+ #video{flex:none;aspect-ratio:16/9;max-height:50dvh;border-radius:0}
+ #bar{border-radius:0;border-width:0 0 1px;padding:10px 14px;box-shadow:none}
+ #side{border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ #volbox{display:none}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #room{display:block;height:auto}
+ #video{height:100dvh;max-height:none;aspect-ratio:auto}
+ #side{height:100dvh}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="back0"></div><div id="glow"></div>
+<form id="join" class="glass">
+  <div id="logo"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11.2-7.4c.7-.4.7-1.4 0-1.8L8.7 3.7C8 3.2 7 3.7 7 4.6z"/></svg></div>
+  <h1>Watch Together</h1>
+  <p>Join your friend's room and watch in sync with their PS5.</p>
+  <button type="button" id="mypic"></button>
+  <label>Your name<input id="name" maxlength="20" autocomplete="nickname" required></label>
+  <label id="keybox">Last four characters of the room code<input id="key" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+  <button class="main">Join the room</button>
+  <p class="err" id="joinerr" role="alert"></p>
+</form>
+
+<main id="room" hidden>
+  <section id="stage">
+    <div id="video">
+      <div id="player"></div>
+      <video id="film" playsinline webkit-playsinline preload="auto" disablepictureinpicture hidden></video>
+      <div id="shield"></div>
+      <div id="cover"><div><p id="covertext"></p><button id="coverbtn" class="main" hidden></button></div></div>
+    </div>
+    <div id="bar" class="glass">
+      <div id="title"></div>
+      <div class="row"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the video"><span id="time">0:00 / 0:00</span></div>
+      <div class="row">
+        <button id="play" class="main round" aria-label="Play"></button>
+        <button id="back" class="round" aria-label="Back 10 seconds">−10</button>
+        <button id="fwd" class="round" aria-label="Forward 10 seconds">+10</button>
+        <button id="skip" class="round" aria-label="Next video"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5.4v13.2c0 .9 1 1.4 1.7.9L16 13.2V19a1.2 1.2 0 0 0 2.4 0V5A1.2 1.2 0 0 0 16 5v5.8L6.7 4.5C6 4 5 4.500 5 5.400z"/></svg></button>
+        <button id="sound" class="main" hidden>Turn on sound</button>
+        <div id="volbox"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4.500V4.500L8 9H4zm12-.8v7.600a4.500 4.500 0 0 0 0-7.600zm0-4v2.200a6.500 6.500 0 0 1 0 11.200v2.200a8.500 8.500 0 0 0 0-15.600z"/></svg><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></div>
+      </div>
+    </div>
+  </section>
+  <aside id="side" class="glass">
+    <div id="tabs" role="tablist">
+      <button role="tab" data-p="chat" aria-selected="true">Chat</button>
+      <button role="tab" data-p="find" aria-selected="false">Find</button>
+      <button role="tab" data-p="next" aria-selected="false">Up next</button>
+      <button role="tab" data-p="people" aria-selected="false">People</button>
+    </div>
+    <div class="pane" id="chat"><div class="scroll" id="msgs" aria-live="polite"></div>
+      <form id="chatform"><input id="chattext" maxlength="200" placeholder="Say something" aria-label="Message" autocomplete="off"><button class="main">Send</button></form></div>
+    <div class="pane" id="find" hidden><form id="findform"><input id="q" type="search" placeholder="Search YouTube or paste any video link" aria-label="Search YouTube or paste a link to a video" autocomplete="off"><button>Search</button></form><div class="scroll" id="results"></div></div>
+    <div class="pane" id="next" hidden><div class="scroll" id="queue"></div></div>
+    <div class="pane" id="people" hidden><div class="scroll" id="members"></div></div>
+  </aside>
+</main>
+<div id="picker" role="dialog" aria-modal="true" aria-labelledby="pickhead" hidden><div id="pickbox">
+  <h2 id="pickhead">Pick your picture</h2>
+  <button type="button" id="ownpic" class="main">Use my own photo</button>
+  <input type="file" id="picfile" accept="image/*" hidden>
+  <p class="err" id="picerr" role="alert"></p>
+  <div id="pics"></div>
+  <button type="button" id="pickdone">Done</button>
+</div></div>
+<div id="over" role="alertdialog" aria-labelledby="overhead" hidden><img id="overpic" alt=""><h1 id="overhead" hidden>Watch party is over!</h1><p id="overwhy"></p></div>
+<div id="note" role="status" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+let token = '', state = null, offset = 0, bestTrip = 1e9;
+let yt = null, tube = null, ytReady = false, shownLoad = 0, sentReady = 0, failedLoad = 0, blocked = false, dragging = false, gone = false;
+
+const mono = () => performance.now();
+const roomNow = () => mono() + offset;
+const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; };
+
+function position(s = state) {
+  let p = s.pos;
+  if (s.phase === 'playing') p += Math.max(0, roomNow() - s.at);
+  return s.duration ? Math.min(p, s.duration) : p;
+}
+
+let noteTimer;
+function note(text, who, pic) { $('note').replaceChildren(...(who ? [face(who, pic)] : []), el('span', '', text)); $('note').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').hidden = true, 4000); }
+
+async function api(path, body, signal) {
+  const r = await fetch(path, body === undefined ? { signal } : { method: 'POST', body: JSON.stringify(body), signal });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(data.error || 'Something went wrong'); e.status = r.status; throw e; }
+  return data;
+}
+async function send(cmd) {
+  try { await api('/api/cmd?t=' + token, cmd); }
+  catch (e) { note(e.status ? e.message : 'The PS5 did not answer'); }
+}
+
+/* ---- joining ---- */
+/* ---- your picture ---- */
+// '' is the first letter of the name, 'g5' one from the gallery, 'photo' your own.
+const galleryNames = ['Fox', 'Cat', 'Panda', 'Bear', 'Rabbit', 'Tiger', 'Lion', 'Koala', 'Penguin', 'Owl', 'Frog', 'Dog', 'Pig', 'Monkey', 'Dinosaur', 'Bee', 'Robot', 'Alien', 'Ghost', 'Astronaut', 'Ninja', 'Wizard', 'Popcorn', 'Controller',
+  'Fox with headphones', 'White robot', 'Neon cat', 'Panda with sunglasses', 'Bear with a cap', 'Shark', 'Lion with sunglasses', 'Wolf', 'Alien with headphones', 'Astronaut in a helmet', 'Hooded skull', 'Dragon', 'Screen robot', 'Bulldog', 'Penguin with headphones', 'Monkey with a cap', 'Cool popcorn', 'Clapperboard'];
+let myPic = store.get('wt-pic'), myPhoto = store.get('wt-photo');
+if (myPic === 'photo' ? !myPhoto : !/^g(\d|1\d|2[0-3])$/.test(myPic)) myPic = '';
+const picture = () => myPic === 'photo' ? { pic: 'photo', photo: myPhoto } : { pic: myPic };
+const myName = () => $('name').value.trim() || '?';
+function choosePic(pic) {
+  const changed = pic !== myPic || pic === 'photo';
+  myPic = pic;
+  store.set('wt-pic', pic); store.set('wt-photo', myPhoto);
+  drawMine();
+  if (token && changed) send({ type: 'pic', ...picture() });
+}
+function drawMine() {
+  $('mypic').replaceChildren(face(myName(), myPic, true), el('span', '', 'Pick a picture'));
+  const all = ['', ...(myPhoto ? ['photo'] : []), ...galleryNames.map((_, i) => 'g' + (i + 24) % galleryNames.length)]; // the newest first
+  $('pics').replaceChildren(...all.map(pic => {
+    const b = el('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', pic === '' ? 'First letter of your name' : pic === 'photo' ? 'Your own photo' : galleryNames[+pic.slice(1)]);
+    b.setAttribute('aria-pressed', pic === myPic);
+    b.append(face(myName(), pic, true));
+    b.onclick = () => choosePic(pic);
+    return b;
+  }));
+}
+function openPicker() { $('picerr').textContent = ''; drawMine(); $('picker').hidden = false; $('pickdone').focus(); }
+function closePicker() { $('picker').hidden = true; }
+$('mypic').onclick = openPicker;
+$('pickdone').onclick = closePicker;
+$('picker').onclick = e => { if (e.target === $('picker')) closePicker(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
+$('ownpic').onclick = () => $('picfile').click();
+$('name').oninput = () => drawMine();
+// The middle of the photo, made small here, so the large original never leaves this device.
+$('picfile').onchange = () => {
+  const file = $('picfile').files[0];
+  if (!file) return;
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const side = Math.min(img.naturalWidth, img.naturalHeight), out = document.createElement('canvas'), g = out.getContext('2d');
+    out.width = out.height = 192;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 192, 192);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 192, 192);
+    for (const quality of [.88, .7, .5]) {
+      myPhoto = out.toDataURL('image/jpeg', quality).split(',')[1];
+      if (myPhoto.length < 32000) break;
+    }
+    $('picerr').textContent = '';
+    choosePic('photo');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); $('picerr').textContent = 'This browser cannot open that picture. Try a JPEG or PNG.'; };
+  img.src = url;
+  $('picfile').value = '';
+};
+
+const key = () => (location.hash.slice(1) || $('key').value).toUpperCase().trim();
+$('name').value = store.get('wt-name');
+if (location.hash.length > 1) { $('keybox').hidden = true; $('key').required = false; }
+
+async function join() {
+  const sent = mono();
+  const r = await api('/api/join', { key: key(), name: $('name').value.trim(), kind: 'web', token, ...picture() });
+  token = r.token;
+  offset = r.state.now - (sent + mono()) / 2;
+  bestTrip = 1e9;
+  apply(r.state);
+}
+$('join').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  $('joinerr').textContent = '';
+  const button = $('join').querySelector('button.main');
+  button.disabled = true;
+  try {
+    store.set('wt-name', $('name').value.trim());
+    await join();
+    $('join').hidden = true; $('room').hidden = false;
+    $('overpic').src = '/over.jpg'; // now: once the room has closed there is nobody to ask
+    loadPlayer(); poll(); pings();
+    setInterval(sync, 250);
+  } catch (e) {
+    $('joinerr').textContent = e.status ? e.message : 'Could not reach the PS5. Is the room still open?';
+    if (e.status === 403) { $('keybox').hidden = false; history.replaceState(null, '', location.pathname); $('key').focus(); }
+  }
+  button.disabled = false;
+});
+addEventListener('pagehide', () => { if (token) navigator.sendBeacon('/api/leave?t=' + token); });
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+/* ---- staying in touch ---- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function poll() {
+  let misses = 0;
+  while (!gone) {
+    try {
+      const s = await api(`/api/state?t=${token}&since=${state.seq}`, undefined, AbortSignal.timeout(22000));
+      misses = 0;
+      apply(s);
+    } catch (e) {
+      if (e.status === 410) { partyOver('The host closed the room.'); break; }
+      if (e.status === 401) { try { await join(); continue; } catch {} }
+      if (++misses === 3) note('Reconnecting…');
+      if (misses >= 30) { partyOver('The connection to the host was lost.'); break; } // their app is gone
+      await wait(Math.min(3000, 300 * misses));
+    }
+  }
+}
+// Ends the video, wherever it is playing, and says so on the whole page.
+function partyOver(why) {
+  gone = true;
+  film.stop();
+  if (tube) { try { tube.stopVideo(); tube.destroy(); } catch {} }
+  tube = yt = null;
+  try { if ($('film').webkitDisplayingFullscreen) $('film').webkitExitFullscreen(); } catch {}
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (document.activeElement) document.activeElement.blur();
+  const there = $('overpic').naturalWidth > 0;
+  $('overpic').hidden = !there; $('overhead').hidden = there;
+  $('overpic').alt = 'Watch party is over!';
+  $('overwhy').textContent = why;
+  $('picker').hidden = $('note').hidden = true;
+  $('room').hidden = true; $('over').hidden = false;
+}
+async function pings() {
+  for (let i = 0; !gone; i++) {
+    try {
+      const t = mono(), r = await api('/api/time?t=' + token), trip = mono() - t;
+      if (trip <= bestTrip) { bestTrip = trip; offset = r.now - (t + mono()) / 2; } else bestTrip += 2;
+    } catch {}
+    await wait(i < 6 ? 300 : 5000);
+  }
+}
+
+/* ---- the players ---- */
+// The numbers YouTube's player uses for its states.
+const YP = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
+const isFile = v => v.id.startsWith('file:');
+
+// The browser's own player for files the PS5 passes on, with the manners of YouTube's.
+const film = (() => {
+  const v = $('film');
+  let begin = 0, silent = 0;
+  v.addEventListener('loadedmetadata', () => { if (begin > 0.3) v.currentTime = begin; });
+  for (const e of ['playing', 'pause', 'waiting', 'ended']) v.addEventListener(e, () => sync());
+  v.addEventListener('error', () => {
+    if (!v.getAttribute('src') || !state || shownLoad !== state.load) return;
+    failedLoad = state.load;
+    send({ type: 'cant', load: state.load });
+    cover("This browser cannot play this kind of file. It still plays on the PS5.");
+  });
+  v.addEventListener('timeupdate', () => {
+    if (v.currentTime < begin + 3 || silent) return;
+    silent = 1;
+    if (!v.videoWidth) note("This browser cannot show this film's picture, only its sound");
+    else if (v.webkitAudioDecodedByteCount === 0 && !v.muted) note("No sound? This browser may not know this film's kind of sound");
+  });
+  return {
+    loadVideoById(id, at) { begin = at; silent = 0; v.src = `/media/${id.slice(5)}?t=${token}`; v.load(); this.playVideo(); },
+    playVideo() { if (!v.ended) v.play().catch(e => { if (e.name === 'NotAllowedError') { blocked = true; sync(); } }); },
+    pauseVideo() { v.pause(); },
+    stop() { v.pause(); v.removeAttribute('src'); v.load(); },
+    seekTo(at) { if (v.readyState > 0) v.currentTime = at; else begin = at; },
+    getCurrentTime: () => v.readyState > 0 ? v.currentTime : begin,
+    getDuration: () => v.duration > 0 ? (isFinite(v.duration) ? v.duration : 0.001) : 0,
+    getPlayerState: () => v.readyState === 0 ? YP.UNSTARTED : v.ended ? YP.ENDED : v.paused ? YP.PAUSED : v.readyState < 3 || v.seeking ? YP.BUFFERING : YP.PLAYING,
+    getVideoData: () => ({}),
+    setPlaybackRate(r) { v.playbackRate = r; },
+    setVolume(n) { v.volume = n / 100; },
+    mute() { v.muted = true; },
+    unMute() { v.muted = false; }
+  };
+})();
+
+function choosePlayer() {
+  const next = isFile(state.video) ? film : tube;
+  if (next === yt || !next) return !!next;
+  if (yt === film) film.stop(); else if (yt) yt.stopVideo();
+  yt = next;
+  lead = yt === film ? 80 : 250; // files jump faster
+  $('film').hidden = yt !== film;
+  yt.setVolume(+$('vol').value);
+  return true;
+}
+
+function loadPlayer() {
+  window.onYouTubeIframeAPIReady = () => {
+    tube = new YT.Player('player', {
+      width: '100%', height: '100%',
+      playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin },
+      events: {
+        onReady: () => { ytReady = true; sync(); },
+        onError: e => {
+          if (yt !== tube) return;
+          failedLoad = state.load;
+          send({ type: 'cant', load: state.load });
+          cover([101, 150, 153].includes(e.data) ? 'The owner of this video does not allow it to play on other sites. It still plays on the PS5.' : 'YouTube could not play this video.');
+        },
+        onStateChange: () => sync(),
+        onAutoplayBlocked: () => { blocked = true; sync(); }
+      }
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => note('Could not load the YouTube player. Check your internet connection.');
+  document.head.append(s);
+}
+
+function cover(text, button, action) {
+  $('cover').hidden = !text;
+  if (!text) return;
+  if ($('covertext').textContent !== text) $('covertext').textContent = text;
+  $('coverbtn').hidden = !button;
+  if (button) { $('coverbtn').textContent = button; $('coverbtn').onclick = action; }
+}
+
+// Follows the room. A computer fixes small drifts by speed, in one timed go. An iPhone or iPad stops
+// for a moment at every change of speed and every jump, so there small drifts are left alone and a
+// jump aims ahead by as much as earlier jumps fell short.
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let settleUntil = 0, preparing = 0, stuckSince = 0;
+let gentle = apple, drifts = [], line = '', moved = false, rateEnd = 0, rateAt = -1e9, hiccups = 0;
+let lead = 250, jumpAt = -1e9, jumpGap = 8000, measuring = false, soundAt = -1e9, quiet = false, wasPlaying = false, soundTaps = 0;
+const count = { stops: 0, jumps: 0, speeds: 0, drift: 0 };
+
+function restart() { drifts = []; if (rateEnd) { rateEnd = 0; yt.setPlaybackRate(1); } }
+function sound() { yt.unMute(); soundAt = mono(); quiet = false; $('sound').hidden = true; }
+const shield = on => { $('shield').hidden = !on; };
+function follow(t, target) {
+  if (rateEnd) {
+    if (t >= rateEnd) { restart(); settleUntil = t + 1000; }
+    return;
+  }
+  drifts.push(target - yt.getCurrentTime() * 1000);
+  if (drifts.length > 8) drifts.shift();
+  // The player reports its place now and then, so most readings are a little old, which looks like
+  // being behind. The smallest is the freshest.
+  const drift = Math.min(...drifts), size = Math.abs(drift);
+  if (drifts.length < (moved ? 2 : 8)) return;
+  count.drift = Math.round(drift);
+  if (measuring) { measuring = false; if (size < 5000) lead = Math.max(0, Math.min(4000, lead + drift)); }
+  if (size <= (gentle ? 700 : 250)) { moved = false; if (t - jumpAt > 60000) jumpGap = 8000; return; }
+  if (!gentle && size <= 2000) {
+    yt.setPlaybackRate(drift > 0 ? 1.25 : 0.75);
+    rateAt = t; rateEnd = t + size * 4; count.speeds++; drifts = [];
+    return;
+  }
+  if (!moved && t - jumpAt < jumpGap) return;
+  yt.seekTo((target + lead) / 1000, true);
+  if (!moved) jumpGap = Math.min(60000, jumpGap * 2);
+  jumpAt = t; settleUntil = t + 1500; count.jumps++; drifts = []; measuring = true; moved = false;
+}
+let reported = '';
+setInterval(() => {
+  const now = JSON.stringify(count);
+  if (gone || !token || now === reported) return;
+  reported = now;
+  api('/api/cmd?t=' + token, { type: 'stats', ...count, lead: Math.round(lead), gentle: +gentle, quiet: +quiet }).catch(() => {});
+}, 15000);
+function sync() {
+  if (!state || gone) return;
+  drawTime();
+  if (state.phase === 'empty') return cover('Nothing is playing yet. Search for a video or paste a link under Find.');
+  if (!isFile(state.video) && !ytReady) return cover('Loading the player…');
+  if (failedLoad === state.load) return;
+  const t = mono();
+  if (shownLoad !== state.load) {
+    if (yt) restart();
+    choosePlayer();
+    shownLoad = state.load; blocked = false; preparing = t; settleUntil = t + 800; stuckSince = 0;
+    restart(); line = ''; moved = false; measuring = false; jumpAt = -1e9; jumpGap = 8000; wasPlaying = false;
+    yt.setPlaybackRate(1);
+    yt.mute(); // muted playback may start without a tap, which lets it buffer
+    yt.loadVideoById(state.video.id, position() / 1000);
+    return cover('Loading…');
+  }
+  const ps = yt.getPlayerState();
+  const go = () => { blocked = false; stuckSince = 0; sound(); restart(); settleUntil = mono() + 1500; yt.seekTo((position() + lead) / 1000, true); if (state.phase === 'playing') yt.playVideo(); cover(''); };
+
+  if (sentReady !== state.load) {
+    if (yt.getDuration() > 0 && (ps === YP.PLAYING || ps === YP.PAUSED)) {
+      sentReady = state.load;
+      if (state.phase !== 'playing') { yt.pauseVideo(); yt.seekTo(position() / 1000, true); }
+      sound();
+      send({ type: 'ready', load: state.load, duration: Math.round(yt.getDuration() * 1000), title: (yt.getVideoData() || {}).title || '' });
+    } else if (blocked || t - preparing > 5000) return cover('Your browser needs a tap before it can play.', 'Start watching', () => { sound(); yt.playVideo(); preparing = mono(); });
+    return;
+  }
+  if (state.phase === 'loading') {
+    const slow = state.members.filter(m => !m.ready).map(m => m.name).join(', ');
+    return cover(slow ? 'Waiting for ' + slow : 'Starting…');
+  }
+  const target = position(), now = state.at + '/' + state.pos + '/' + state.phase;
+  if (line !== now) { moved = line !== ''; line = now; restart(); settleUntil = Math.min(settleUntil, t); }
+  if (state.phase === 'playing') {
+    if (wasPlaying && ps !== YP.PLAYING) {
+      count.stops++;
+      if (t - rateAt < 1500 && ++hiccups >= 2) gentle = true; // changes of speed interrupt this player
+    }
+    wasPlaying = ps === YP.PLAYING;
+    if (ps === YP.PLAYING) shield(true);
+    if (apple && !quiet && (ps === YP.PAUSED || ps === YP.UNSTARTED) && (t - soundAt < 2000 || (stuckSince && t - stuckSince > 1000))) {
+      if (soundTaps > 0) {
+        // Even a tap on our button was not enough: only one on YouTube's own player is.
+        shield(false); cover(''); note('Tap the video to turn on the sound');
+        settleUntil = t + 1000;
+        return;
+      }
+      // An iPhone will not play with sound without a tap: go on without it and offer a button.
+      quiet = true; blocked = false; stuckSince = 0; yt.mute(); yt.playVideo(); settleUntil = t + 500;
+      $('sound').hidden = false;
+      return;
+    }
+    if (ps !== YP.PLAYING) restart();
+    if (t < settleUntil) return;
+    if (ps !== YP.PLAYING && ps !== YP.BUFFERING) {
+      stuckSince = stuckSince || t;
+      if (blocked || t - stuckSince > 2500) return cover('Tap to catch up with the room.', 'Keep watching', go);
+      yt.playVideo(); settleUntil = t + 500;
+      return;
+    }
+    stuckSince = 0;
+    cover('');
+    if (ps === YP.PLAYING) follow(t, target);
+  } else {
+    cover('');
+    if (ps === YP.PLAYING || ps === YP.BUFFERING) yt.pauseVideo();
+    wasPlaying = false;
+    if (t >= settleUntil && Math.abs(target - yt.getCurrentTime() * 1000) > 350) { yt.seekTo(target / 1000, true); settleUntil = t + 700; }
+  }
+}
+
+/* ---- drawing ---- */
+const mayControl = () => !state.hostOnly;
+const icons = { play: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.4 1.7.9l11.2-7.4c.7-.4.7-1.4 0-1.8L8.7 3.7C8 3.2 7 3.7 7 4.6z"/></svg>', pause: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7.500 4h1.500a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 9 20H7.500A1.500 1.500 0 0 1 6 18.500v-13A1.500 1.500 0 0 1 7.500 4zm7.500 0h1.500A1.500 1.500 0 0 1 18 5.500v13a1.500 1.500 0 0 1-1.500 1.500H15a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 15 4z"/></svg>' };
+const hues = ['#ff7a59,#ec407a', '#569cff,#5e5ce6', '#40d2a0,#168ca0', '#ffc454,#f07832', '#be78ff,#7846dc', '#5ad2f0,#2878dc'], seen = [];
+function face(name, pic, mine) {
+  if (!mine && !seen.includes(name)) seen.push(name);
+  const f = el('span', 'face', [...name][0]?.toUpperCase());
+  f.style.background = `linear-gradient(180deg,${hues[Math.max(0, seen.indexOf(name)) % hues.length]})`;
+  f.setAttribute('aria-hidden', 'true');
+  if (/^g\d+$/.test(pic)) {
+    const n = +pic.slice(1);
+    f.textContent = '';
+    f.style.background = `url(/avatars.jpg?v=2) ${n % 6 * 20}% ${Math.floor(n / 6) * 100 / 6}%/600% 700%`;
+  } else if (mine ? pic === 'photo' : /^p\d+$/.test(pic)) {
+    const img = el('img');
+    img.alt = '';
+    img.onerror = () => img.remove(); // the letter is underneath
+    img.src = mine ? 'data:image/jpeg;base64,' + myPhoto : `/photo/${pic.slice(1)}?t=${token}`;
+    f.append(img);
+  }
+  return f;
+}
+const fill = r => r.style.setProperty('--at', (r.value - r.min) / (r.max - r.min) * 100 + '%');
+const size = n => n > 999e6 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB';
+function drawTime() {
+  const p = position();
+  $('time').textContent = `${clock(p)} / ${clock(state.duration)}`;
+  if (!dragging) $('seek').value = state.duration ? p / state.duration * 1000 : 0;
+  fill($('seek'));
+}
+function videoRow(v, extra, actions) {
+  const row = el('div', 'item'), img = el(isFile(v) ? 'div' : 'img', 'pic'), box = el('div');
+  if (isFile(v)) { img.classList.add('film'); img.innerHTML = icons.play; }
+  else { img.src = `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`; img.alt = ''; img.loading = 'lazy'; }
+  box.append(el('div', 't', v.title || v.id), el('small', '', extra));
+  const r = el('div', 'row');
+  for (const [text, cmd] of actions) { const b = el('button', '', text); b.type = 'button'; b.onclick = cmd; r.append(b); }
+  box.append(r); row.append(img, box);
+  return row;
+}
+let lastChat = 0;
+function apply(s) {
+  const old = state;
+  state = s;
+  $('title').textContent = s.phase === 'empty' ? 'No video yet' : (s.video.title || 'Loading…');
+  const running = s.phase === 'playing' || s.phase === 'loading';
+  const label = running ? 'Pause' : 'Play';
+  if ($('play').getAttribute('aria-label') !== label || !old) { $('play').setAttribute('aria-label', label); $('play').innerHTML = running ? icons.pause : icons.play; }
+  const photo = s.phase === 'empty' || isFile(s.video) ? '' : `url(https://i.ytimg.com/vi/${s.video.id}/mqdefault.jpg)`;
+  if (photo) $('glow').style.backgroundImage = photo;
+  $('glow').style.opacity = photo ? 1 : 0;
+  for (const id of ['play', 'back', 'fwd', 'seek']) $(id).disabled = !mayControl() || s.phase === 'empty';
+  $('skip').disabled = !mayControl() || !s.queue.length;
+  const box = $('msgs'), low = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  for (const c of s.chat) if (c.n > lastChat) {
+    lastChat = c.n;
+    const me = c.from && c.from === (s.members.find(m => m.id === s.you) || {}).name;
+    const m = el('div', !c.from ? 'sys' : me ? 'msg me' : 'msg');
+    if (!c.from) { if (c.who) m.append(face(c.who, c.pic)); m.append(el('span', '', c.text)); }
+    if (c.from) { if (!me) m.append(face(c.from, c.pic), el('b', '', c.from)); m.append(el('p', '', c.text)); }
+    box.append(m);
+    if (old && (!c.from || $('chat').hidden)) note(c.from ? `${c.from}: ${c.text}` : c.text, c.from || c.who, c.pic);
+  }
+  if (low) box.scrollTop = box.scrollHeight;
+  $('queue').replaceChildren(...(s.queue.length ? s.queue.map(q => videoRow(q.video, 'Added by ' + q.from, mayControl() ? [['Play now', () => send({ type: 'playnow', item: q.item })], ['Remove', () => send({ type: 'remove', item: q.item })]] : [])) : [el('p', 'dim', 'Nothing queued. Add videos under Find.')]));
+  $('members').replaceChildren(...s.members.map(m => {
+    const w = el('div', 'who');
+    const about = el('span', '', m.name + (m.id === s.you ? ' (you)' : ''));
+    about.append(el('small', '', (m.host ? 'Host, ' : '') + (m.kind === 'ps5' ? 'PS5' : 'Browser') + (s.phase === 'loading' && !m.ready ? ', loading' : '')));
+    w.append(face(m.name, m.pic), about);
+    if (m.id === s.you) { const b = el('button', '', 'Change picture'); b.type = 'button'; b.style.marginLeft = 'auto'; b.onclick = openPicker; w.append(b); }
+    return w;
+  }));
+  sync();
+}
+
+/* ---- controls ---- */
+const toggle = () => { if (state && mayControl() && state.phase !== 'empty') send({ type: state.phase === 'playing' || state.phase === 'loading' ? 'pause' : 'play' }); };
+$('play').onclick = toggle;
+$('shield').onclick = toggle;
+$('back').onclick = () => send({ type: 'seek', pos: Math.max(0, Math.round(position() - 10000)) });
+$('fwd').onclick = () => send({ type: 'seek', pos: Math.round(position() + 10000) });
+$('skip').onclick = () => send({ type: 'skip' });
+$('seek').oninput = () => { dragging = true; fill($('seek')); };
+$('seek').onchange = () => { dragging = false; if (state.duration) send({ type: 'seek', pos: Math.round($('seek').value / 1000 * state.duration) }); };
+$('vol').oninput = () => { fill($('vol')); if (yt) yt.setVolume(+$('vol').value); };
+fill($('vol'));
+$('chatform').onsubmit = e => { e.preventDefault(); const t = $('chattext').value.trim(); if (t) send({ type: 'chat', text: t }); $('chattext').value = ''; };
+$('findform').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q) return;
+  if (/youtu\.?be/.test(q)) { await send({ type: 'queue', id: q }); $('q').value = ''; note('Added'); return; }
+  const link = /^(https?:\/\/\S+|[^\s/]+\.[^\s/]+\/\S+)$/i.test(q);
+  $('results').replaceChildren(el('p', 'dim', link ? 'Opening the link…' : 'Searching…'));
+  try {
+    const r = link ? { results: [await api('/api/open?t=' + token, { url: q })] } : await api(`/api/search?t=${token}&q=${encodeURIComponent(q)}`);
+    $('results').replaceChildren(...r.results.map(v => videoRow(v, [v.by, v.size ? size(v.size) : v.length].filter(Boolean).join(', '), [
+      ...(mayControl() ? [['Play now', () => send({ type: 'load', id: v.id, title: v.title, by: v.by })]] : []),
+      ['Queue', () => { send({ type: 'queue', id: v.id, title: v.title, by: v.by }); note('Added'); }]])));
+  } catch (err) { $('results').replaceChildren(el('p', 'dim', err.status ? err.message : 'The PS5 did not answer.')); }
+};
+drawMine();
+$('sound').onclick = () => { soundTaps++; sound(); if (yt) yt.playVideo(); };
+$('tabs').onclick = e => {
+  const p = e.target.dataset.p;
+  if (!p) return;
+  for (const b of $('tabs').children) { const on = b.dataset.p === p; b.setAttribute('aria-selected', on); $(b.dataset.p).hidden = !on; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# FFmpeg's own threads hand finished pictures over with atomic flags, which the checker cannot see
+# in the prebuilt test copy. Only that hand-over is left out; the app's own code is all checked.
+race:^av_buffer_unref$
+race:^av_frame_unref$
